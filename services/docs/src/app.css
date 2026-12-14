@@ -368,17 +368,6 @@ body {
   border-color: var(--color-gray-700);
 }
 
-/* Heading anchor links */
-.prose h1 a, .prose h2 a, .prose h3 a {
-  color: inherit;
-  border-bottom: none;
-}
-
-.prose h1 a:hover, .prose h2 a:hover, .prose h3 a:hover {
-  color: var(--color-orange-500);
-  border-bottom: none;
-}
-
 /* Heading copy-link button */
 .heading-with-anchor {
   position: relative;
