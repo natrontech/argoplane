@@ -5,11 +5,8 @@ import { execSync } from 'child_process';
 import { readdirSync, statSync } from 'fs';
 import { join, relative } from 'path';
 import adapter from '@sveltejs/adapter-static';
-import { mdsvex, escapeSvelte, type MdsvexOptions } from 'mdsvex';
+import { mdsvex, type MdsvexOptions } from 'mdsvex';
 import { createHighlighter } from 'shiki';
-import remarkGfm from 'remark-gfm';
-import rehypeSlug from 'rehype-slug';
-import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 
 const highlighter = await createHighlighter({
 	themes: ['github-dark', 'github-light'],
@@ -30,23 +27,17 @@ const highlighter = await createHighlighter({
 
 const mdsvexOptions: MdsvexOptions = {
 	extensions: ['.svx'],
-	highlight: {
-		highlighter: async (code: string, lang?: string | null) => {
-			const html = escapeSvelte(
-				highlighter.codeToHtml(code, {
-					lang: lang ?? 'text',
+	heading_ids: true,
+	highlight: (code, { lang, inline }) =>
+		inline
+			? null
+			: highlighter.codeToHtml(code, {
+					lang: lang || 'text',
 					themes: {
 						light: 'github-light',
 						dark: 'github-dark'
 					}
 				})
-			);
-			return `{@html \`${html}\`}`;
-		}
-	},
-	remarkPlugins: [remarkGfm],
-	// @ts-expect-error mdsvex's types predate unified 11; runtime is fine
-	rehypePlugins: [rehypeSlug, [rehypeAutolinkHeadings, { behavior: 'wrap' }]]
 };
 
 function gitLastUpdatedPlugin() {
@@ -98,9 +89,9 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		gitLastUpdatedPlugin(),
+		...mdsvex(mdsvexOptions),
 		sveltekit({
 			extensions: ['.svelte', '.svx'],
-			preprocess: [mdsvex(mdsvexOptions)],
 			adapter: adapter({
 				fallback: '404.html'
 			}),
