@@ -95,7 +95,7 @@ Get distinct values for a specific label.
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | path | Yes | Label name |
+| `name` | path | Yes | Label name. Must match `[a-zA-Z_][a-zA-Z0-9_]*`; anything else returns 400. |
 | `namespace` | string | Yes | Kubernetes namespace |
 | `pods` | string | No | Comma-separated pod names to scope the query |
 

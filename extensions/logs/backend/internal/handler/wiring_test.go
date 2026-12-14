@@ -113,3 +113,27 @@ func TestClusterWiring(t *testing.T) {
 		})
 	}
 }
+
+// A label name that is not a valid Loki label name, such as a dot segment,
+// is rejected before any request reaches Loki.
+func TestLabelValuesRejectsInvalidName(t *testing.T) {
+	stub := &lokiStub{}
+	srv := httptest.NewServer(stub)
+	defer srv.Close()
+
+	labels := NewLabels(loki.NewClient(srv.URL, ""), NewAuthorizer(appClient{}, "", nil))
+	for _, name := range []string{"..", ".", "a.b", "1pod", "pod-name", "a%2Fb"} {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/logs/label/x/values?namespace=web", nil)
+		req.SetPathValue("name", name)
+		req.Header.Set("Argocd-Application-Name", "argocd:demo")
+		rec := httptest.NewRecorder()
+		labels.HandleLabelValues(rec, req)
+
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("%q: status %d, want 400", name, rec.Code)
+		}
+	}
+	if len(stub.queries) != 0 {
+		t.Errorf("queries reached loki: %v", stub.queries)
+	}
+}

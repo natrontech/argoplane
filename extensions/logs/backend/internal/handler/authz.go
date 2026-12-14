@@ -20,8 +20,9 @@ var applicationGVR = schema.GroupVersionResource{Group: "argoproj.io", Version: 
 // to prevent injection of arbitrary strings into K8s API calls.
 var validNamespace = regexp.MustCompile(`^[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?$`)
 
-// validLabel checks that CLUSTER_LABEL is a valid Loki label name, since it
-// is inserted into LogQL selectors unquoted.
+// validLabel checks that a label name is valid for Loki: CLUSTER_LABEL, since
+// it is inserted into LogQL selectors unquoted, and the label name of a values
+// request, since it becomes a Loki URL path segment.
 var validLabel = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
 
 // Authorizer enforces that a request only touches namespaces managed by the
