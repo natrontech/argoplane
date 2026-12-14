@@ -81,6 +81,12 @@ func (h *Labels) HandleLabelValues(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "label name is required")
 		return
 	}
+	// The name becomes a Loki URL path segment; a valid label name cannot
+	// carry dot segments or anything else that changes the path.
+	if !validLabel.MatchString(name) {
+		writeError(w, http.StatusBadRequest, "invalid label name")
+		return
+	}
 
 	namespace := r.URL.Query().Get("namespace")
 	if namespace == "" {
