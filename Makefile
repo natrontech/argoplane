@@ -7,7 +7,7 @@ CLUSTER_NAME    ?= argoplane-dev
 SPOKE_CLUSTER_NAME ?= argoplane-dev-spoke
 # Backends make spoke switches to multi-cluster (passed to hack/setup-spoke.sh).
 MULTI_CLUSTER_BACKENDS := vulnerabilities events
-ARGOCD_VERSION  ?= v3.5.2
+ARGOCD_VERSION  ?= v3.6.7
 # 93.x ships prometheus-operator v0.95.1, which has no arm64 image.
 KUBE_PROMETHEUS_STACK_VERSION ?= 92.22.0
 ARGOCD_NS       := argocd
