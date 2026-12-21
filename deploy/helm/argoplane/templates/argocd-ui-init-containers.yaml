@@ -1,0 +1,17 @@
+{{- if .Values.argocd.uiExtensions.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argoplane-ui-init-containers
+  namespace: {{ include "argoplane.argocdNamespace" . }}
+  labels:
+    {{- include "argoplane.labels" . | nindent 4 }}
+  annotations:
+    # Add these to argocd-server's initContainers (argo-cd chart:
+    # server.initContainers). argocd-server needs an emptyDir volume named
+    # "extensions" mounted at /tmp/extensions.
+    argoplane.io/apply-to: argocd-server
+data:
+  initContainers.yaml: |
+    {{- include "argoplane.uiInitContainers" . | trim | nindent 4 }}
+{{- end }}

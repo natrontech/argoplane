@@ -1,4 +1,5 @@
 {{- range $name, $ext := .Values.extensions }}
+{{- $ext = include "argoplane.extensionValues" (dict "ext" $ext "root" $) | fromYaml }}
 {{- if and $ext.enabled $ext.serviceAccount }}
 {{- if $ext.serviceAccount.create }}
 ---

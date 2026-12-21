@@ -1,5 +1,6 @@
 {{- range $name, $ext := .Values.extensions }}
 {{- if $ext.enabled }}
+{{- $ext = include "argoplane.extensionValues" (dict "ext" $ext "root" $) | fromYaml }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -41,11 +42,12 @@ spec:
       {{- end }}
       containers:
         - name: backend
-          image: "{{ $ext.image.repository }}:{{ $ext.image.tag | default $.Chart.AppVersion }}"
-          imagePullPolicy: {{ $ext.image.pullPolicy | default "IfNotPresent" }}
+          {{- $image := required (printf "extensions.%s.image is required" $name) $ext.image }}
+          image: "{{ required (printf "extensions.%s.image.repository is required" $name) $image.repository }}:{{ $image.tag | default $.Chart.AppVersion }}"
+          imagePullPolicy: {{ $image.pullPolicy | default "IfNotPresent" }}
           ports:
             - name: http
-              containerPort: {{ $ext.port }}
+              containerPort: {{ required (printf "extensions.%s.port is required" $name) $ext.port }}
               protocol: TCP
           env:
             - name: PORT
