@@ -1,0 +1,22 @@
+# An extension that isn't built into ArgoPlane, for CI rendering only.
+# It gets extensionDefaults, its own UI init container, and a place in the
+# proxy, RBAC and NetworkPolicy output like any built-in extension.
+argocd:
+  branding:
+    enabled: true
+extensions:
+  example:
+    enabled: true
+    image:
+      repository: ghcr.io/example/argoplane-example-backend
+      tag: "0.1.0"
+    port: 8090
+    ui:
+      image:
+        repository: ghcr.io/example/argoplane-example-ui
+        tag: "0.1.0"
+    rbac:
+      rules:
+        - apiGroups: ["argoproj.io"]
+          resources: ["applications"]
+          verbs: ["get"]

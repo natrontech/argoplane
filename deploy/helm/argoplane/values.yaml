@@ -42,6 +42,42 @@ argocd:
   branding:
     enabled: false
 
+  # -- UI bundles: the chart renders the init containers argocd-server needs
+  # into the ConfigMap argoplane-ui-init-containers (key initContainers.yaml),
+  # ready to paste into the argo-cd chart's server.initContainers.
+  # One container copies the bundles of the enabled built-in extensions from
+  # the image below; each extension with a `ui.image` gets its own.
+  uiExtensions:
+    enabled: true
+    image:
+      repository: ghcr.io/natrontech/argoplane-ui-extensions
+      tag: ""  # defaults to .Chart.AppVersion
+
+# -- Defaults for every entry in `extensions`. A key an entry sets replaces
+# the default for that key as a whole (no deep merge), so `securityContext: {}`
+# on an entry turns it off. Keeps an extension you add yourself as locked down
+# as the built-in ones without repeating these blocks.
+extensionDefaults:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 128Mi
+  podSecurityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: ["ALL"]
+  serviceAccount:
+    create: true
+
 # -- Restrict ingress to the extension backends to argocd-server.
 # The backends trust ArgoCD's identity headers; without this policy any pod in
 # the cluster can call them directly with forged headers.
@@ -54,6 +90,26 @@ networkPolicy:
 # -- Extension backends
 # Each extension is deployed as a Deployment + Service.
 # Set `enabled: true` to deploy an extension.
+#
+# An extension that isn't built into ArgoPlane is one more entry here. Set
+# `image.tag` (it would otherwise default to ArgoPlane's version) and
+# `ui.image`, an image with its bundle at /extensions/extension*.js:
+#
+#   proxmox:
+#     enabled: true
+#     image:
+#       repository: ghcr.io/example/argoplane-proxmox-backend
+#       tag: "0.1.0"
+#     port: 8090
+#     ui:
+#       image:
+#         repository: ghcr.io/example/argoplane-proxmox-ui
+#         tag: "0.1.0"
+#     rbac:
+#       rules:
+#         - apiGroups: ["argoproj.io"]
+#           resources: ["applications"]
+#           verbs: ["get"]
 extensions:
   metrics:
     enabled: true

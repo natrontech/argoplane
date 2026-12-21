@@ -72,21 +72,18 @@ Run these commands to wire up ArgoCD with your extensions:
   ]'
 {{- end }}
 
-  # Load UI extension bundles (init container on argocd-server)
-  # The ENABLED_EXTENSIONS env var controls which UI bundles are loaded.
-  # If omitted, all bundles are copied.
-  #
-  # Example init container spec for argocd-server:
+{{- if .Values.argocd.uiExtensions.enabled }}
+  # Load UI extension bundles: add these init containers to argocd-server
+  # (argo-cd chart: server.initContainers), plus an emptyDir volume named
+  # "extensions" that argocd-server mounts at /tmp/extensions:
   #
   #   initContainers:
-  #     - name: argoplane-extensions
-  #       image: ghcr.io/natrontech/argoplane-ui-extensions:{{ .Chart.AppVersion }}
-  #       env:
-  #         - name: ENABLED_EXTENSIONS
-  #           value: "{{ join "," $enabledExtensions }}{{- if .Values.argocd.branding.enabled }},argoplane-links{{ end }},argoplane"
-  #       volumeMounts:
-  #         - name: extensions
-  #           mountPath: /tmp/extensions
+{{ regexReplaceAll "(?m)^" (include "argoplane.uiInitContainers" . | trim) "  #     " }}
+  #
+  # The same list, ready to paste:
+  kubectl -n {{ $ns }} get cm argoplane-ui-init-containers \
+    -o jsonpath='{.data.initContainers\.yaml}'
+{{- end }}
 
   # Restart argocd-server
   kubectl -n {{ $ns }} rollout restart deployment argocd-server

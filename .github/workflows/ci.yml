@@ -137,6 +137,9 @@ jobs:
       - name: Template chart (default values)
         run: helm template argoplane deploy/helm/argoplane/ --namespace argocd > /dev/null
 
+      - name: Template chart (out-of-tree extension)
+        run: helm template argoplane deploy/helm/argoplane/ --namespace argocd -f deploy/helm/argoplane/ci/out-of-tree-values.yaml > /dev/null
+
   # --- Docker build test (no push) ---
   docker-build:
     name: Docker Build

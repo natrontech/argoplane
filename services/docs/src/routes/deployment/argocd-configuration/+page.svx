@@ -4,6 +4,9 @@ description: Wire up ArgoCD with proxy extensions, RBAC, custom styles, and UI b
 ---
 
 <script>
+  import { resolve } from '$app/paths';
+  // ponytail: same value SvelteKit 2's removed `base` export had
+  const base = resolve('/').slice(0, -1);
   import Tabs from '#lib/components/docs/Tabs.svelte';
   import Callout from '#lib/components/docs/Callout.svelte';
   import Accordion from '#lib/components/docs/Accordion.svelte';
@@ -177,6 +180,37 @@ The Helm chart creates this by default (`serviceAccount.create: true` plus the `
 ## Step 4: Load UI extension bundles
 
 ArgoCD discovers UI extensions by scanning `/tmp/extensions/` for files matching `extension*.js`. The recommended approach for production is an **init container** that copies bundles from a ConfigMap or OCI image.
+
+### Generated init containers
+
+The chart renders the init containers argocd-server needs into the ConfigMap `argoplane-ui-init-containers`, from your `values.yaml`:
+
+```bash
+kubectl -n argocd get cm argoplane-ui-init-containers \
+  -o jsonpath='{.data.initContainers\.yaml}'
+```
+
+```yaml
+- name: argoplane-extensions
+  image: "ghcr.io/natrontech/argoplane-ui-extensions:1.8.0"
+  env:
+    - name: ENABLED_EXTENSIONS
+      value: "metrics,argoplane"
+  volumeMounts:
+    - name: extensions
+      mountPath: /tmp/extensions
+- name: argoplane-ext-my-custom-ext
+  image: "my-registry/my-extension-ui:1.0.0"
+  imagePullPolicy: IfNotPresent
+  command: ["sh", "-c", "mkdir -p /tmp/extensions/my-custom-ext && cp /extensions/extension*.js /tmp/extensions/my-custom-ext/"]
+  volumeMounts:
+    - name: extensions
+      mountPath: /tmp/extensions
+```
+
+The first container copies the bundles of the enabled built-in extensions, with `ENABLED_EXTENSIONS` already set (see Option B). Each extension with `ui.image` in its values gets one more container (see <a href="{base}/deployment#adding-a-new-extension">Adding a new extension</a>). Paste the list into `server.initContainers` of the argo-cd Helm chart, or into a Kustomize patch, and give argocd-server an emptyDir volume named `extensions` mounted at `/tmp/extensions`. The `helm install` output prints the same list.
+
+Set `argocd.uiExtensions.image` to pull the ArgoPlane image from a mirror, or `argocd.uiExtensions.enabled: false` to skip the ConfigMap.
 
 ### Option A: Init container with ConfigMap (recommended)
 
