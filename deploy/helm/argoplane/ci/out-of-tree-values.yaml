@@ -11,6 +11,15 @@ extensions:
       repository: ghcr.io/example/argoplane-example-backend
       tag: "0.1.0"
     port: 8090
+    # A CA bundle or other file the backend reads, from a Secret or ConfigMap.
+    volumes:
+      - name: example-ca
+        secret:
+          secretName: argoplane-example-ca
+    volumeMounts:
+      - name: example-ca
+        mountPath: /etc/argoplane/example-ca
+        readOnly: true
     ui:
       image:
         repository: ghcr.io/example/argoplane-example-ui
