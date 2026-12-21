@@ -73,6 +73,7 @@ Run these commands to wire up ArgoCD with your extensions:
 {{- end }}
 
 {{- if .Values.argocd.uiExtensions.enabled }}
+
   # Load UI extension bundles: add these init containers to argocd-server
   # (argo-cd chart: server.initContainers), plus an emptyDir volume named
   # "extensions" that argocd-server mounts at /tmp/extensions:
