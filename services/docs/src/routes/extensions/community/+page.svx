@@ -1,0 +1,35 @@
+---
+title: Community Extensions
+description: Extensions and projects built on ArgoPlane, maintained outside this repository
+---
+
+<script>
+  import { resolve } from '$app/paths';
+  // ponytail: same value SvelteKit 2's removed `base` export had
+  const base = resolve('/').slice(0, -1);
+  import Callout from '#lib/components/docs/Callout.svelte';
+</script>
+
+# Community Extensions
+
+Extensions and projects that build on ArgoPlane and live in their own repositories.
+
+| Project | What it shows | Maintainer |
+|---------|---------------|------------|
+| [argoplane-proxmox](https://github.com/pkalin/argoplane-proxmox) | The Proxmox VE VM behind each Cluster API `ProxmoxMachine`, read-only | [@pkalin](https://github.com/pkalin) |
+
+<Callout type="warning">
+  Community extensions are maintained by their authors. Natron does not review or support them. An extension's UI bundle runs in every user's browser with their ArgoCD session, so check the source and pin the images by digest before you install one.
+</Callout>
+
+## Install one
+
+Add it to the `extensions` map of the Helm chart, as described in <a href="{base}/deployment#adding-a-new-extension">Adding a new extension</a>. The project's own README lists the values it needs.
+
+## Build your own
+
+Start with <a href="{base}/developing/ui-extensions">UI Extensions</a> and <a href="{base}/developing/backend-services">Backend Services</a>. The `@argoplane/shared` npm package has the components, the design tokens and the functions that put your tab next to the built-in ones.
+
+## Add yours to the list
+
+Open a pull request that adds a row to this page and to the README. The repository should be public, have an open-source license, and explain how to install the extension.

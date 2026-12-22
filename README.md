@@ -36,6 +36,16 @@ https://github.com/user-attachments/assets/b9c4a296-9d05-46ca-b421-7011a22bf9b9
 
 Each extension is independently toggleable. Install only what you need.
 
+### Community extensions
+
+Built on ArgoPlane, maintained by their authors in their own repositories:
+
+| Project | What it shows |
+|---------|---------------|
+| [argoplane-proxmox](https://github.com/pkalin/argoplane-proxmox) | The Proxmox VE VM behind each Cluster API `ProxmoxMachine`, read-only |
+
+Built one yourself? [Add it to the list](https://natrontech.github.io/argoplane/extensions/community). The [`@argoplane/shared`](extensions/shared/) npm package has the components and design tokens.
+
 ## How it works
 
 Every extension follows the same pattern: a **React/TypeScript UI** registers tabs and views via ArgoCD's extension API, a **Go backend** queries the underlying system (Prometheus, Loki, Hubble, etc.), and ArgoCD's **proxy extension** mechanism routes requests from the UI to the backend. Extensions inherit ArgoCD's authentication and RBAC. No extra auth layer required.
