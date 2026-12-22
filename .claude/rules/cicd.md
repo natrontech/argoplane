@@ -9,7 +9,7 @@ GitHub Actions handles CI and releases. All container images are published to Gi
 Two workflows in `.github/workflows/`:
 
 - **`ci.yml`**: runs on push to `main` and pull requests. Lints Go backends, builds UI extensions, builds docs, lints Helm chart, test-builds Docker images.
-- **`release.yml`**: runs on `v*` tags. Builds and pushes all container images (multi-arch: amd64 + arm64), packages and pushes the Helm chart.
+- **`release.yml`**: runs on `v*` tags. Builds and pushes all container images (multi-arch: amd64 + arm64), packages and pushes the Helm chart, publishes `@argoplane/shared` to npm.
 
 ## Release Process
 

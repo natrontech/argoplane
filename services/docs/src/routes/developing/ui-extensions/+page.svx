@@ -74,7 +74,11 @@ The `argocd.token` cookie is sent automatically. ArgoCD validates auth before pr
 
 ## Shared component library
 
-The `@argoplane/shared` package provides React components and theme tokens:
+The `@argoplane/shared` package provides React components, theme tokens and tab registration. Extensions in this repository use it from `extensions/shared`. In your own repository, install it from npm (versions follow the ArgoPlane releases):
+
+```bash
+npm install @argoplane/shared
+```
 
 ```typescript
 import {
@@ -85,6 +89,24 @@ import {
 ```
 
 All components follow the ArgoPlane design system: 4px grid, 1px borders, max 4px radius, no shadows.
+
+To put your UI inside the "ArgoPlane" tab next to the built-in extensions, register it through the package instead of `window.extensionsAPI`:
+
+```typescript
+import { registerArgoPlaneResourceTab, registerArgoPlaneView } from '@argoplane/shared';
+
+// Tab on a resource kind. Any group and kind works, including your own CRDs.
+registerArgoPlaneResourceTab('example.io', 'Widget', {
+  id: 'widget', title: 'Widget', icon: 'fa-cube', component: WidgetTab,
+});
+
+// Tab in the application view.
+registerArgoPlaneView({
+  id: 'widgets', title: 'Widgets', icon: 'fa-cube', component: WidgetsView,
+});
+```
+
+The package is compiled to `extensions/shared/dist` by `npm ci` there. After you edit its source in this repository, run `npm run build` in `extensions/shared` (or `npm run dev` to watch) before you rebuild an extension.
 
 ## TypeScript conventions
 

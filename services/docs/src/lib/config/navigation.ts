@@ -18,7 +18,8 @@ export const navigation: NavItem[] = [
 			{ title: 'Logs', href: '/extensions/logs' },
 			{ title: 'Vulnerabilities', href: '/extensions/vulnerabilities' },
 			{ title: 'Events', href: '/extensions/events' },
-			{ title: 'Alerts', href: '/extensions/alerts' }
+			{ title: 'Alerts', href: '/extensions/alerts' },
+			{ title: 'Community', href: '/extensions/community' }
 		]
 	},
 	{

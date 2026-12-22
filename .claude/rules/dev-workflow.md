@@ -64,6 +64,7 @@ make deploy-<extension>  # Apply Kustomize manifests
 After editing TypeScript extension code, rebuild and restart:
 
 ```sh
+cd extensions/shared && npm run build   # only after editing extensions/shared/src
 cd extensions/<name>/ui && npm run build
 make load-extensions     # Reload into argocd-server
 ```

@@ -35,6 +35,7 @@ Runs when a version tag (`v*`) is pushed. Builds and publishes all artifacts.
 | **Backend Images** | Multi-arch (amd64 + arm64) images for each extension backend |
 | **UI Extensions Image** | Init container with all JS bundles |
 | **Docs Image** | Documentation site container |
+| **npm Package** | `@argoplane/shared` to npm, for extensions in other repositories |
 | **Helm Chart** | OCI Helm chart to `ghcr.io/natrontech/charts/argoplane` |
 
 ## Container Images
@@ -76,6 +77,12 @@ helm show values oci://ghcr.io/natrontech/charts/argoplane --version 1.6.2
 ```
 
 The chart version and `appVersion` always match the release tag. The `appVersion` is the default image tag for all extension backends.
+
+## npm Package
+
+`@argoplane/shared` is published to npm with the version of the release tag. Tags with a suffix (`v1.9.0-rc.1`) go to the `next` dist-tag, all others to `latest`.
+
+The job uses npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no npm token in the repository. The package on npmjs.com must list `natrontech/argoplane` and `release.yml` as its trusted publisher, with direct publishing (`npm publish`) allowed.
 
 ## Creating a Release
 
