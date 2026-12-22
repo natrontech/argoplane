@@ -312,6 +312,15 @@ extensions:
     port: 8090
     env:
       MY_CONFIG: "value"
+    # Optional: mount a Secret or ConfigMap, for example a CA bundle.
+    volumes:
+      - name: my-ca
+        secret:
+          secretName: my-extension-ca
+    volumeMounts:
+      - name: my-ca
+        mountPath: /etc/my-extension/ca
+        readOnly: true
     ui:
       image:
         repository: my-registry/my-extension-ui
@@ -328,6 +337,8 @@ extensions:
 ```
 
 The chart treats it like a built-in extension: Deployment, Service, ServiceAccount, ClusterRole and ClusterRoleBinding, an entry in the proxy and RBAC ConfigMaps, and a place in the `argoplane-backends` NetworkPolicy. Its UI bundle gets its own init container in `argoplane-ui-init-containers` (see <a href="{base}/deployment/argocd-configuration#step-4-load-ui-extension-bundles">Load UI extension bundles</a>).
+
+`env` takes plain values and `extraEnv` takes full env entries such as `valueFrom.secretKeyRef`. `volumes` and `volumeMounts` are passed to the pod and the backend container as written. The root filesystem is read-only by default, so a backend can read mounted files but not write to them.
 
 Keys the entry leaves out come from `extensionDefaults`: resources, pod and container security context (non-root, read-only root filesystem, no capabilities), and `serviceAccount.create: true`. A key the entry sets replaces the default for that key as a whole, so `securityContext: {}` turns it off.
 
