@@ -331,6 +331,8 @@ The chart treats it like a built-in extension: Deployment, Service, ServiceAccou
 
 Keys the entry leaves out come from `extensionDefaults`: resources, pod and container security context (non-root, read-only root filesystem, no capabilities), and `serviceAccount.create: true`. A key the entry sets replaces the default for that key as a whole, so `securityContext: {}` turns it off.
 
+The root filesystem is read-only by default. Mount an `emptyDir` if the backend needs to write files.
+
 ### The UI image
 
 The chart runs the UI image as an init container on argocd-server with its own command: it copies `/extensions/extension*.js` into `/tmp/extensions/<name>/`. So the image needs its bundle under `/extensions/` and a shell with `cp`:
