@@ -167,6 +167,37 @@ jobs:
           cache-to: type=gha,mode=max,scope=docs
           platforms: linux/amd64,linux/arm64
 
+  # --- Publish @argoplane/shared to npm ---
+  # Trusted publishing (OIDC): no token, but npmjs.com must list this repo and
+  # release.yml as the package's trusted publisher.
+  npm-package:
+    name: npm Package
+    runs-on: ubuntu-latest
+    needs: [meta]
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Publish
+        working-directory: extensions/shared
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          npm ci
+          npm version "$VERSION" --no-git-tag-version
+          case "$VERSION" in
+            *-*) npm publish --tag next ;;
+            *) npm publish ;;
+          esac
+
   # --- Package and push Helm chart ---
   helm-chart:
     name: Helm Chart
