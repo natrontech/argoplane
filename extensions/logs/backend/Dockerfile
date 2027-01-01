@@ -8,7 +8,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -o /logs-backend ./cmd/
 
-FROM alpine:3.24.3
+FROM alpine:3.25.1
 RUN apk --no-cache add ca-certificates
 COPY --from=builder /logs-backend /usr/local/bin/logs-backend
 USER 65534:65534
